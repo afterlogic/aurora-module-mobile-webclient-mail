@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { i18n } from 'boot/i18n'
+import { parseMessage } from 'utils/messages.js'
 import sending from 'utils/sending.js'
 
 describe('sending utils', () => {
@@ -38,9 +40,9 @@ describe('sending utils', () => {
       attachments: {},
       foundedCIDs: [],
       timeStampInUTC: 0,
-      from: { DislpayName: 'Sender', Email: 'sender@example.com' },
-      to: { DislpayName: 'Receiver', Email: 'receiver@example.com' },
-      cc: { DislpayName: '', Email: '' },
+      from: { '@Collection': [{ DisplayName: 'Sender', Email: 'sender@example.com' }] },
+      to: { '@Collection': [{ DisplayName: '', Email: 'receiver@example.com' }] },
+      cc: { '@Collection': [] },
       subject: 'Subject',
     }
 
@@ -57,5 +59,31 @@ describe('sending utils', () => {
     expect(forward).toContain(wrappedPlain)
     expect(reply).not.toContain('&lt;br')
     expect(forward).not.toContain('&lt;a ')
+  })
+
+  it('sets forward headers from the original message address collections', () => {
+    const message = parseMessage({
+      From: { '@Collection': [{ DisplayName: 'Sender', Email: 'sender@example.com' }] },
+      To: { '@Collection': [
+        { DisplayName: '', Email: 'first@example.com' },
+        { DisplayName: 'Second', Email: 'second@example.com' },
+      ] },
+      Cc: { '@Collection': [{ DisplayName: '', Email: 'copy@example.com' }] },
+    }, 1)
+
+    const translate = vi.spyOn(i18n.global, 'tc').mockImplementation((key, values) =>
+      key === 'MAILWEBCLIENT.TEXT_FORWARD_MESSAGE_CCPART' ? `CC: ${values.CCADDR}` : key
+    )
+    try {
+      sending.getForwardMessageBody(message, {})
+
+      expect(translate).toHaveBeenCalledWith('MAILWEBCLIENT.TEXT_FORWARD_MESSAGE', expect.objectContaining({
+        FROMADDR: 'Sender <sender@example.com>',
+        TOADDR: 'first@example.com, Second <second@example.com>',
+        CCPART: 'CC: copy@example.com',
+      }))
+    } finally {
+      translate.mockRestore()
+    }
   })
 })

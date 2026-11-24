@@ -1,5 +1,6 @@
 import { i18n } from 'boot/i18n'
 
+import addressUtils from 'src/utils/address'
 import TextUtils from 'src/utils/text'
 import DateUtils from 'src/utils/date'
 
@@ -10,9 +11,8 @@ import { getMessageBodyHtml, getRecipientsString } from './messages'
 import htmlForEditor from './html-for-editor'
 
 
-function getFullAddr(sourceData) {
-    return sourceData.DislpayName ? sourceData.DislpayName + ' <' + sourceData.Email + '>' : sourceData.Email
-        //  'label': sourceData.DislpayName ? (sourceData.DislpayName + ' ' + sourceData.Email) : sourceData.Email,
+function getEncodedAddresses(addresses) {
+    return TextUtils.encodeHtml(addressUtils.getFullEmailsFromMailsoAddresses(addresses).join(', '))
 }
 
 /**
@@ -119,7 +119,7 @@ function getReplyMessageBody(oMessage, account, bPasteSignatureAnchor = true) {
     const sReplyTitle = i18n.global.tc('MAILWEBCLIENT.TEXT_REPLY_MESSAGE', {
         'DATE': DateUtils.getDate(oMessage.timeStampInUTC, true),
         'TIME': DateUtils.getTime(oMessage.timeStampInUTC, true),
-        'SENDER': TextUtils.encodeHtml(getFullAddr(oMessage.from)),
+        'SENDER': getEncodedAddresses(oMessage.from),
     })
 
     return '<br /><br />'
@@ -145,11 +145,11 @@ function getForwardMessageBody(oMessage, account) {
         sourceHtml: Types.pString(account?.signature),
     })
 
-    const sCcAddr = TextUtils.encodeHtml(getFullAddr(oMessage.cc))
+    const sCcAddr = getEncodedAddresses(oMessage.cc)
     const sCcPart = (sCcAddr !== '') ? i18n.global.tc('MAILWEBCLIENT.TEXT_FORWARD_MESSAGE_CCPART', { 'CCADDR': sCcAddr }) : ''
     const sForwardTitle = i18n.global.tc('MAILWEBCLIENT.TEXT_FORWARD_MESSAGE', {
-        'FROMADDR': TextUtils.encodeHtml(getFullAddr(oMessage.from)),
-        'TOADDR': TextUtils.encodeHtml(getFullAddr(oMessage.to)),
+        'FROMADDR': getEncodedAddresses(oMessage.from),
+        'TOADDR': getEncodedAddresses(oMessage.to),
         'CCPART': sCcPart,
         'FULLDATE': DateUtils.getFullDate(oMessage.timeStampInUTC, true),
         'SUBJECT': TextUtils.encodeHtml(oMessage.subject),

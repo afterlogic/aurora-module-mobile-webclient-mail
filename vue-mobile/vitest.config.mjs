@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       utils: path.resolve(root, 'utils'),
+      'src/utils/address': path.resolve(root, 'test/unit/stubs/address.js'),
       'src/utils/types': path.resolve(root, 'test/unit/stubs/types.js'),
       'src/utils/text': path.resolve(root, 'test/unit/stubs/text.js'),
       'src/utils/date': path.resolve(root, 'test/unit/stubs/date.js'),
