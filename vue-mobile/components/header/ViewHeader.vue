@@ -13,6 +13,7 @@
         v-for="action in toolbarActions"
         :key="action.name"
         :data-test-id="`mail-action-${action.name}`"
+        :aria-label="getActionLabel(action, $t)"
         @click="onPerformAction(action)"
       >
         <ActionIcon

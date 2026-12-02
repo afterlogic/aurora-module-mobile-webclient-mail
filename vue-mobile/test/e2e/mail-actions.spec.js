@@ -113,19 +113,15 @@ test.describe('Mobile mail message actions', () => {
     })
   })
 
-  test('reply-all from overflow menu opens compose', async ({ page }) => {
+  test('reply-all from toolbar opens compose', async ({ page }) => {
     test.setTimeout(120000)
     await loginAsTestUser(page)
 
     const opened = await openFirstInboxMessage(page)
     test.skip(!opened, 'Inbox is empty — need at least one message')
 
-    await step('Open overflow menu → Reply all', async () => {
-      await clickReady(page.getByTestId('mail-message-more'))
-      await expect(page.getByTestId('mail-menu-replyAll')).toBeVisible({
-        timeout: 10000,
-      })
-      await clickReady(page.getByTestId('mail-menu-replyAll'))
+    await step('Tap Reply all in toolbar', async () => {
+      await clickReady(page.getByTestId('mail-action-replyAll'))
       await expectComposeOpen(page)
       await attachScreenshot(page, 'mail-reply-all-01-compose')
     })
@@ -150,6 +146,7 @@ test.describe('Mobile mail message actions', () => {
 
     await step('Open overflow menu → Forward', async () => {
       await clickReady(page.getByTestId('mail-message-more'))
+      await expect(page.getByTestId('mail-menu-replyAll')).toHaveCount(0)
       await expect(page.getByTestId('mail-menu-forward')).toBeVisible({
         timeout: 10000,
       })

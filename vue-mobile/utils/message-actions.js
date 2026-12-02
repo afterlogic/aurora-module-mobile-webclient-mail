@@ -11,7 +11,6 @@ export const messageActions = {
     name: 'replyAll',
     labelKey: 'MAILWEBCLIENT.ACTION_REPLY_TO_ALL',
     icon: 'ReplyAllIcon',
-    menuIcon: 'reply_all',
     routeSuffix: 'reply-all',
   },
   forward: {
@@ -108,7 +107,7 @@ export function getToolbarActions(folderType) {
   if (folderType === FOLDER_TYPES.SENT) {
     return [messageActions.delete]
   }
-  return [messageActions.reply, messageActions.delete]
+  return [messageActions.reply, messageActions.replyAll, messageActions.delete]
 }
 
 export function getSelectToolbarActions(items = []) {
@@ -143,7 +142,6 @@ export function getMenuActions(folderType) {
     : messageActions.toSpam
 
   return [
-    messageActions.replyAll,
     messageActions.forward,
     messageActions.markAsRead,
     messageActions.markAsUnread,

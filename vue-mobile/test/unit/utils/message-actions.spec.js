@@ -10,10 +10,11 @@ import {
 } from 'utils/message-actions.js'
 
 describe('message-actions', () => {
-  it('getToolbarActions: SENT is delete-only, otherwise reply+delete', () => {
+  it('getToolbarActions: SENT is delete-only, otherwise includes both reply actions', () => {
     expect(getToolbarActions(FOLDER_TYPES.SENT).map((a) => a.name)).toEqual(['delete'])
     expect(getToolbarActions(FOLDER_TYPES.INBOX).map((a) => a.name)).toEqual([
       'reply',
+      'replyAll',
       'delete',
     ])
   })
@@ -46,7 +47,6 @@ describe('message-actions', () => {
     ])
     expect(getMenuActions(FOLDER_TYPES.SPAM).map((a) => a.name)).toContain('notSpam')
     expect(getMenuActions(FOLDER_TYPES.INBOX).map((a) => a.name)).toEqual([
-      'replyAll',
       'forward',
       'markAsRead',
       'markAsUnread',
