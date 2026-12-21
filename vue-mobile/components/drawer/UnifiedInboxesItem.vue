@@ -8,13 +8,15 @@
     v-ripple
     @click="selectUnifiedInbox"
   >
-    <div class="folder-indent" :style="indent"></div>
-    <div class="folder-icon">
-      <FolderIcon :folderType="folderType" :color="selected ? '#469CF8' : '#969494'" />
-    </div>
-    <div class="folder-name">{{ $t('MAILWEBCLIENT.LABEL_FOLDER_ALL_INBOXES') }}</div>
-    <div class="folder-meta" v-if="unifiedInboxUnseenCount" @click.stop="showUnseenMessages">
-      <div data-test-id="mail-folder-unseen-count" class="folder-counter">{{ unifiedInboxUnseenCount }}</div>
+    <div class="folder-content">
+      <div class="folder-indent" :style="indent"></div>
+      <div class="folder-icon">
+        <FolderIcon :folderType="folderType" :color="selected ? '#469CF8' : '#969494'" />
+      </div>
+      <div class="folder-name">{{ $t('MAILWEBCLIENT.LABEL_FOLDER_ALL_INBOXES') }}</div>
+      <div class="folder-meta" v-if="unifiedInboxUnseenCount" @click.stop="showUnseenMessages">
+        <div data-test-id="mail-folder-unseen-count" class="folder-counter">{{ unifiedInboxUnseenCount }}</div>
+      </div>
     </div>
   </q-item>
 </template>
@@ -73,15 +75,20 @@ export default {
 <style lang="scss" scoped>
 .folder {
   height: 44px;
-  display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
-  align-items: center;
   width: 100%;
   max-width: 100%;
   padding: 0 24px;
   box-sizing: border-box;
   min-width: 0;
   overflow: hidden;
+
+  &-content {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    min-width: 0;
+  }
 
   &.q-item--active {
     color: #469cf8;
